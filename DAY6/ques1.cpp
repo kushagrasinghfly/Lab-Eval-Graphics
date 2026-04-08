@@ -1,0 +1,98 @@
+#define GL_SILENCE_DEPRECATION
+#include <GLUT/glut.h>
+
+float tx = 2.0f, ty = 2.0f, tz = -2.0f;
+
+float cube[8][3] = {
+    {-1, -1, -1},
+    { 1, -1, -1},
+    { 1,  1, -1},
+    {-1,  1, -1},
+    {-1, -1,  1},
+    { 1, -1,  1},
+    { 1,  1,  1},
+    {-1,  1,  1}
+};
+
+float tCube[8][3];
+
+void translateCube() {
+    for (int i = 0; i < 8; i++) {
+        tCube[i][0] = cube[i][0] + tx;
+        tCube[i][1] = cube[i][1] + ty;
+        tCube[i][2] = cube[i][2] + tz;
+    }
+}
+
+void drawCube(float v[8][3]) {
+    glBegin(GL_LINES);
+
+    glVertex3fv(v[0]); glVertex3fv(v[1]);
+    glVertex3fv(v[1]); glVertex3fv(v[2]);
+    glVertex3fv(v[2]); glVertex3fv(v[3]);
+    glVertex3fv(v[3]); glVertex3fv(v[0]);
+
+    glVertex3fv(v[4]); glVertex3fv(v[5]);
+    glVertex3fv(v[5]); glVertex3fv(v[6]);
+    glVertex3fv(v[6]); glVertex3fv(v[7]);
+    glVertex3fv(v[7]); glVertex3fv(v[4]);
+
+    glVertex3fv(v[0]); glVertex3fv(v[4]);
+    glVertex3fv(v[1]); glVertex3fv(v[5]);
+    glVertex3fv(v[2]); glVertex3fv(v[6]);
+    glVertex3fv(v[3]); glVertex3fv(v[7]);
+
+    glEnd();
+}
+
+void display() {
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+
+    glLoadIdentity();
+    glTranslatef(0, 0, -8);
+
+    glColor3f(1, 0, 0);
+    drawCube(cube);
+
+    glColor3f(0, 1, 0);
+    drawCube(tCube);
+
+    glutSwapBuffers();
+}
+
+void init() {
+    glEnable(GL_DEPTH_TEST);
+    glClearColor(0, 0, 0, 1);
+    translateCube();
+}
+
+void reshape(int w, int h) {
+    glViewport(0, 0, w, h);
+
+    glMatrixMode(GL_PROJECTION);
+    glLoadIdentity();
+
+    float aspect = (float)w / h;
+
+    if (w <= h)
+        glFrustum(-1, 1, -1/aspect, 1/aspect, 1, 100);
+    else
+        glFrustum(-1*aspect, 1*aspect, -1, 1, 1, 100);
+
+    glMatrixMode(GL_MODELVIEW);
+}
+
+int main(int argc, char** argv) {
+    glutInit(&argc, argv);
+    glutInitDisplayMode(GLUT_DOUBLE | GLUT_RGB | GLUT_DEPTH);
+    glutInitWindowSize(800, 600);
+    glutCreateWindow("3D Translation (Mathematical)");
+
+    init();
+
+    glutDisplayFunc(display);
+    glutReshapeFunc(reshape);
+
+    glutMainLoop();
+    return 0;
+}
